@@ -48,6 +48,7 @@
     "requestTimeoutSeconds": {
       "title": "HTTP Timeout per Request (Seconds)",
       "type": "integer",
+      "description": "Maximum seconds to wait for each merchant HTTP fetch before failing without billing.",
       "default": 20,
       "minimum": 5,
       "maximum": 60
