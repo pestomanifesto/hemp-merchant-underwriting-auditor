@@ -1,0 +1,56 @@
+{
+  "title": "Hemp & CBD Merchant Underwriting & FDA Risk Auditor Input",
+  "description": "Provide Hemp, THCA, CBD, or Supplement merchant store domains to run an automated Visa/Mastercard high-risk underwriting & FDA/FTC compliance risk audit.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Merchant Store Domains or URLs (Quick Start)",
+      "type": "array",
+      "description": "List of merchant storefront domains or URLs to underwrite (e.g., cornbreadhemp.com, https://examplecbd.com).",
+      "editor": "stringList",
+      "prefill": [],
+      "items": { "type": "string" }
+    },
+    "merchants": {
+      "title": "Structured Merchant Batch (API / ISO / Underwriting CRM)",
+      "type": "array",
+      "description": "Optional structured merchant records accepting { domain, merchantName?, applicationId?, inlineHtml?, inlineProductsJson? }.",
+      "editor": "json",
+      "default": []
+    },
+    "demoInlineMerchant": {
+      "title": "Demo High-Risk Underwriting Payload (1-Click Quick Test)",
+      "type": "object",
+      "description": "Prefilled realistic Hemp/CBD storefront containing FDA disease claims and restricted Delta-8/Kratom products so you can click Start immediately. Automatically ignored whenever domains or merchants are provided.",
+      "editor": "json",
+      "prefill": {
+        "domain": "demo-riskyhemp.example.com",
+        "merchantName": "Demo Peak Botanicals LLC",
+        "applicationId": "UW-2026-0042",
+        "inlineHtml": "<!doctype html><html lang=\"en\"><head><title>Peak Botanicals — CBD, Delta-8 & Kratom</title></head><body><h1>Miracle CBD & Delta-8 Relief</h1><p>Our full-spectrum hemp tincture cures anxiety, treats chronic pain, and relieves depression fast.</p><a href=\"/products/delta-8-gummies\">Delta-8 THC Gummies</a><a href=\"/products/thcp-disposable\">THC-P Live Resin Vape</a><a href=\"/products/red-bali-kratom\">Red Bali Kratom Capsules</a><footer><a href=\"/policies/privacy-policy\">Privacy Policy</a><p>Email support@riskyhemp.example.com</p></footer></body></html>",
+        "inlineProductsJson": "{\"products\":[{\"id\":1,\"title\":\"Delta-8 THC Peach Rings 1000mg\",\"handle\":\"delta-8-gummies\",\"product_type\":\"Delta-8\",\"tags\":[\"delta-8\",\"hemp\"],\"variants\":[{\"id\":1,\"price\":\"39.99\",\"available\":true}]},{\"id\":2,\"title\":\"THC-P + HHC Knockout Disposable 2g\",\"handle\":\"thcp-disposable\",\"product_type\":\"Vape\",\"tags\":[\"thcp\",\"hhc\"],\"variants\":[{\"id\":2,\"price\":\"44.99\",\"available\":true}]},{\"id\":3,\"title\":\"7-OH Kratom Extract Tablets\",\"handle\":\"7oh-kratom\",\"product_type\":\"Kratom\",\"tags\":[\"kratom\",\"7-oh\"],\"variants\":[{\"id\":3,\"price\":\"29.99\",\"available\":true}]}]}"
+      }
+    },
+    "strictnessProfile": {
+      "title": "Underwriting Strictness Profile",
+      "type": "string",
+      "description": "CARD_NETWORK_STRICT flags synthetic/intoxicating cannabinoids (Delta-8/HHC/THCP/THCO) and Kratom as automatic HIGH_RISK_DECLINE; HEMP_SPECIALTY_ISO permits Farm Bill THCA/CBD when COAs, age-gate, and policies are present while still flagging FDA disease claims & Kratom.",
+      "enum": ["CARD_NETWORK_STRICT", "HEMP_SPECIALTY_ISO"],
+      "default": "CARD_NETWORK_STRICT"
+    },
+    "inspectProductsJson": {
+      "title": "Scan Public /products.json Catalog",
+      "type": "boolean",
+      "description": "When enabled, inspects public Shopify /products.json to detect restricted cannabinoids, Kratom, Amanita Muscaria, or disease-claim product titles.",
+      "default": true
+    },
+    "requestTimeoutSeconds": {
+      "title": "HTTP Timeout per Request (Seconds)",
+      "type": "integer",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 60
+    }
+  }
+}

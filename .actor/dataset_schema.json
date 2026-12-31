@@ -1,0 +1,40 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "underwriting_decisions": {
+      "title": "Underwriting Decisions Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "merchantName",
+          "auditStatus",
+          "underwritingDecision",
+          "underwritingRiskScore",
+          "fdaDiseaseClaimCount",
+          "restrictedSubstancesSummary",
+          "hasAgeGate",
+          "hasCoaHub",
+          "hasFdaDisclaimer",
+          "hasRefundPolicy"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "merchantName": { "label": "Merchant", "format": "text" },
+          "auditStatus": { "label": "Status", "format": "text" },
+          "underwritingDecision": { "label": "Decision", "format": "text" },
+          "underwritingRiskScore": { "label": "Risk (0-100)", "format": "number" },
+          "fdaDiseaseClaimCount": { "label": "FDA Claims", "format": "number" },
+          "restrictedSubstancesSummary": { "label": "Restricted Substances", "format": "text" },
+          "hasAgeGate": { "label": "21+ Gate", "format": "boolean" },
+          "hasCoaHub": { "label": "COA Hub", "format": "boolean" },
+          "hasFdaDisclaimer": { "label": "FDA Disclaimer", "format": "boolean" },
+          "hasRefundPolicy": { "label": "Refund Policy", "format": "boolean" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+storage
+.git
+n8n-workflows
+scripts
+apify-deploy-spec.json
+*.md

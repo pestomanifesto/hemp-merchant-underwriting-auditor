@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Hemp & CBD Merchant Underwriting Audit Output",
+  "description": "Per-merchant underwriting risk score, decision (APPROVE / CONDITIONAL_REVIEW / HIGH_RISK_DECLINE), FDA disease claim quotes, restricted substance flags, policy checklist, and remediation steps.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Merchant Underwriting Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Underwriting Batch Summary",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/UNDERWRITING_SUMMARY"
+    }
+  }
+}

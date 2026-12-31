@@ -1,0 +1,18 @@
+{
+  "actorSpecification": 1,
+  "name": "hemp-merchant-underwriting-auditor",
+  "title": "Hemp & CBD Merchant Underwriting & FDA Risk Auditor",
+  "description": "Automated high-risk merchant underwriting & FDA/FTC website risk auditor for Hemp, THCA, CBD & Supplement storefronts. Detects 45+ FDA disease-claim triggers, restricted cannabinoids (Delta-8/HHC/THCP/Kratom), missing 21+ age-gates, COA hubs, refund/privacy/terms, and outputs APPROVE / CONDITIONAL_REVIEW / HIGH_RISK_DECLINE.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 512
+}

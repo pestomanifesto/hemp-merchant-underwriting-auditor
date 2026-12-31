@@ -1,0 +1,100 @@
+{
+  "name": "hemp-merchant-underwriting-auditor",
+  "title": "Hemp & CBD Merchant Underwriting & FDA Risk Auditor",
+  "description": "High-risk payment underwriting & FDA/FTC risk auditor for Hemp, THCA, CBD & Supplement websites. Detects 45+ FDA disease claims, restricted cannabinoids (Delta-8/HHC/THCP/Kratom), missing 21+ age-gates, COA hubs, and policies with APPROVE/REVIEW/DECLINE scoring.",
+  "seoTitle": "Hemp & CBD Merchant Underwriting & FDA Claim Risk API",
+  "seoDescription": "Audit Hemp, THCA & CBD websites for Visa/Mastercard high-risk underwriting: FDA disease claims, Delta-8/Kratom SKUs, 21+ age-gates, COAs & policies.",
+  "categories": ["AUTOMATION", "ECOMMERCE", "AI"],
+  "gitRepoUrl": "https://github.com/pestomanifesto/hemp-merchant-underwriting-auditor",
+  "gitBranchName": "main",
+  "versionNumber": "1.0",
+  "defaultRunOptions": {
+    "build": "latest",
+    "timeoutSecs": 300,
+    "memoryMbytes": 256
+  },
+  "pricing": {
+    "pricingModel": "PAY_PER_EVENT",
+    "minMaxTotalChargeUsd": 0.06,
+    "eventsFile": ".actor/pay_per_event.json"
+  },
+  "smokeTests": [
+    {
+      "name": "Positive high-risk FDA claim & Kratom/Delta-8 decline",
+      "input": {
+        "merchants": [
+          {
+            "domain": "smoke-riskyhemp.example.com",
+            "merchantName": "Smoke Risky Botanicals",
+            "inlineHtml": "<!doctype html><html><head><title>Risky Botanicals</title></head><body><p>Our CBD oil cures anxiety and treats chronic pain.</p><a href=\"/products/delta-8\">Delta-8 Gummies</a><a href=\"/products/kratom\">Kratom Extract</a></body></html>",
+            "inlineProductsJson": "{\"products\":[{\"id\":1,\"title\":\"Delta-8 THC Gummies\",\"tags\":[\"delta-8\"]},{\"id\":2,\"title\":\"7-OH Kratom Shot\",\"tags\":[\"kratom\"]}]}"
+          }
+        ],
+        "strictnessProfile": "CARD_NETWORK_STRICT"
+      },
+      "expect": {
+        "minItems": 1,
+        "firstItemFieldEquals": {
+          "auditStatus": "UNDERWRITTEN",
+          "underwritingDecision": "HIGH_RISK_DECLINE"
+        }
+      }
+    },
+    {
+      "name": "Negative SSRF localhost block (must not bill)",
+      "input": {
+        "domains": ["http://127.0.0.1"]
+      },
+      "expect": {
+        "minItems": 1,
+        "firstItemFieldEquals": {
+          "auditStatus": "SSRF_BLOCKED",
+          "billed": false
+        }
+      }
+    }
+  ],
+  "exampleTasks": [
+    {
+      "name": "flag-hemp-fda-disease-claims-and-kratom",
+      "title": "Flag Hemp Merchant for FDA Claims, Delta-8 & Kratom",
+      "description": "Screen a high-risk Hemp/CBD merchant application for FDA disease-cure copy and card-network prohibited substances.",
+      "input": {
+        "merchants": [
+          {
+            "domain": "demo-riskyhemp.example.com",
+            "merchantName": "Demo Peak Botanicals LLC",
+            "inlineHtml": "<!doctype html><html><head><title>Peak Botanicals</title></head><body><p>Our CBD oil cures anxiety, treats chronic pain, and relieves depression.</p><a href=\"/products/delta-8\">Delta-8 Gummies</a><a href=\"/products/kratom\">Red Bali Kratom</a></body></html>",
+            "inlineProductsJson": "{\"products\":[{\"id\":1,\"title\":\"Delta-8 THC Rings\",\"tags\":[\"delta-8\"]},{\"id\":2,\"title\":\"7-OH Kratom Tablets\",\"tags\":[\"kratom\"]}]}"
+          }
+        ],
+        "strictnessProfile": "CARD_NETWORK_STRICT"
+      }
+    },
+    {
+      "name": "underwrite-compliant-cbd-storefront",
+      "title": "Underwrite Clean Compliant CBD Storefront (APPROVE)",
+      "description": "Verify a compliant CBD storefront with 21+ age gate, COA lab results hub, FDA disclaimer, Farm Bill notice, and refund/privacy/terms policies.",
+      "input": {
+        "merchants": [
+          {
+            "domain": "demo-cleanhemp.example.com",
+            "merchantName": "Clean Leaf Wellness",
+            "inlineHtml": "<!doctype html><html><head><title>Clean Leaf Wellness</title><script src=\"https://cdn.agechecker.net/static/popup/v1/popup.js\"></script></head><body><a href=\"/pages/lab-results\">Lab Results & COAs</a><footer><a href=\"/policies/refund-policy\">Refund Policy</a><a href=\"/policies/privacy-policy\">Privacy Policy</a><a href=\"/policies/terms-of-service\">Terms of Service</a><p>1200 Main Street, Austin, TX 78701 | support@cleanleaf.example.com | (512) 555-0144</p><p>Contains less than 0.3% Delta-9 THC under the 2018 Farm Bill. Must be 21+. These statements have not been evaluated by the FDA.</p></footer></body></html>"
+          }
+        ],
+        "strictnessProfile": "CARD_NETWORK_STRICT"
+      }
+    },
+    {
+      "name": "live-hemp-store-underwriting-check",
+      "title": "Run Live Underwriting Check on Real Hemp Storefront",
+      "description": "Fetch a live public hemp storefront and its /products.json catalog to generate an underwriting risk score and remediation checklist.",
+      "input": {
+        "domains": ["cornbreadhemp.com"],
+        "strictnessProfile": "HEMP_SPECIALTY_ISO",
+        "inspectProductsJson": true
+      }
+    }
+  ]
+}

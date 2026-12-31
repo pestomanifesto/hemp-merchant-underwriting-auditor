@@ -1,0 +1,76 @@
+{
+  "meta": { "templateCredsSetupCompleted": false },
+  "name": "Hemp & CBD Merchant Underwriting Triage (Webhook -> Apify Risk Audit -> Approve/Decline Alert) [n8n 3.0]",
+  "tags": [{ "name": "hemp" }, { "name": "underwriting" }, { "name": "compliance" }, { "name": "apify" }, { "name": "n8n-3.0" }],
+  "nodes": [
+    {
+      "id": "uw-webhook",
+      "name": "Merchant Application Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [120, 300],
+      "parameters": { "httpMethod": "POST", "path": "merchant-underwrite", "responseMode": "lastNode", "options": {} }
+    },
+    {
+      "id": "uw-apify",
+      "name": "Run Apify Underwriting Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/actors/pestomanifesto~hemp-merchant-underwriting-auditor/run-sync-get-dataset-items?timeout=90",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer REPLACE_WITH_APIFY_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ merchants: [{ domain: $json.body?.domain || $json.domain, merchantName: $json.body?.merchantName || $json.merchantName, applicationId: $json.body?.applicationId || $json.applicationId }], strictnessProfile: $json.body?.strictnessProfile || 'CARD_NETWORK_STRICT', inspectProductsJson: true }) }}"
+      }
+    },
+    {
+      "id": "uw-if",
+      "name": "High Risk Decline?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 300],
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-decline",
+              "leftValue": "={{ $json.underwritingDecision }}",
+              "rightValue": "HIGH_RISK_DECLINE",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "uw-alert",
+      "name": "Notify Underwriting Desk",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [960, 220],
+      "parameters": {
+        "sendTo": "underwriting@youriso.com",
+        "subject": "=[{{ $json.underwritingDecision }}] Merchant Risk Score {{ $json.underwritingRiskScore }}/100 — {{ $json.domain }}",
+        "emailType": "text",
+        "message": "=Merchant: {{ $json.merchantName }} ({{ $json.domain }})\nDecision: {{ $json.underwritingDecision }}\nRisk Score: {{ $json.underwritingRiskScore }}/100\nFDA Claims Found: {{ $json.fdaDiseaseClaimCount }}\nRestricted Substances: {{ $json.restrictedSubstancesSummary }}\nRemediation:\n{{ ($json.remediationChecklist || []).join('\\n') }}"
+      }
+    }
+  ],
+  "connections": {
+    "Merchant Application Webhook": { "main": [[{ "node": "Run Apify Underwriting Audit", "type": "main", "index": 0 }]] },
+    "Run Apify Underwriting Audit": { "main": [[{ "node": "High Risk Decline?", "type": "main", "index": 0 }]] },
+    "High Risk Decline?": { "main": [[{ "node": "Notify Underwriting Desk", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
